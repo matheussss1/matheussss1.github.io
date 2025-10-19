@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="Ensine seus amigos a usar o ChatGPT sozinhos">
+    <meta name="referrer" content="no-referrer">
+    <title>Let Me ChatGPT That For You</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #212121;
+            color: #ECECEC;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.3s ease;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* Container */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .content-wrapper {
+            max-width: 768px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Logo/Header */
+        .logo {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 600;
+            color: #ECECEC;
+            margin-bottom: 48px;
+            letter-spacing: -0.5px;
+        }
+
+        /* Input container with button */
+        .input-container {
+            position: relative;
+            background: #40414f;
+            border-radius: 24px;
+            border: 1px solid #565869;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 0 0 rgba(25, 195, 125, 0);
+            width: 100%;
+            max-width: 768px;
+        }
+
+        .input-container:focus-within {
+            border-color: #19C37D;
+            box-shadow: 0 0 0 2px rgba(25, 195, 125, 0.1);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 52px;
+            max-height: 200px;
+            padding: 14px 56px 14px 16px;
+            font-size: 16px;
+            font-family: inherit;
+            line-height: 1.5;
+            border: none;
+            background: transparent;
+            color: #ECECEC;
+            resize: none;
+            outline: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        textarea::placeholder {
+            color: #8E8EA0;
+        }
+
+        /* Send button (inside textarea) */
+        .send-button {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            background: #676767;
+            border: none;
+            border-radius: 8px;
+            cursor: not-allowed;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .send-button:not(:disabled) {
+            background: #ECECEC;
+            cursor: pointer;
+        }
+
+        .send-button:not(:disabled):hover {
+            background: #D9D9D9;
+        }
+
+        .send-button:not(:disabled):active {
+            transform: scale(0.95);
+        }
+
+        .send-button svg {
+            width: 20px;
+            height: 20px;
+            fill: #0D0D0D;
+            opacity: 0.4;
+            transition: opacity 0.2s ease;
+        }
+
+        .send-button:not(:disabled) svg {
+            opacity: 1;
+        }
+
+        /* Helper text */
+        .helper-text {
+            text-align: center;
+            font-size: 13px;
+            color: #8E8EA0;
+            margin-top: 8px;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: all 0.3s ease;
+        }
+
+        .helper-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #40414f;
+            color: #ECECEC;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: calc(100vw - 48px);
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-icon {
+            width: 18px;
+            height: 18px;
+            fill: #19C37D;
+        }
+
+        /* Screen visibility */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Animated cursor */
+        #animated-cursor {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+            transform: translate(-50%, -50%);
+        }
+
+        #animated-cursor svg {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 12px;
+            background: #40414f;
+            border-radius: 12px;
+            position: absolute;
+            bottom: 60px;
+            left: 16px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+        }
+
+        .typing-indicator.show {
+            opacity: 1;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #8E8EA0;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+
+            30% {
+                transform: translateY(-8px);
+                opacity: 1;
+            }
+        }
+
+        /* Cursor blinking */
+        @keyframes blink {
+
+            0%,
+            49% {
+                opacity: 1;
+            }
+
+            50%,
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .cursor-blink::after {
+            content: '|';
+            animation: blink 1000ms step-end infinite;
+            margin-left: 2px;
+            color: #19C37D;
+        }
+
+        /* Animation screen specific */
+        #animation-screen .input-container {
+            border-color: #19C37D;
+            box-shadow: 0 0 0 2px rgba(25, 195, 125, 0.1);
+        }
+
+        #animation-screen textarea {
+            cursor: default;
+        }
+
+        /* Responsive */
+        @media (min-width: 1024px) {
+            .logo {
+                font-size: 36px;
+                margin-bottom: 56px;
+            }
+
+            .container {
+                padding: 32px;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .logo {
+                font-size: 32px;
+                margin-bottom: 48px;
+            }
+
+            .container {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .logo {
+                font-size: 24px;
+                margin-bottom: 32px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .content-wrapper {
+                gap: 8px;
+            }
+
+            textarea {
+                font-size: 16px;
+                padding: 12px 52px 12px 14px;
+                min-height: 48px;
+            }
+
+            .input-container {
+                border-radius: 20px;
+            }
+
+            .send-button {
+                width: 32px;
+                height: 32px;
+            }
+
+            .send-button svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            .helper-text {
+                font-size: 12px;
+                padding: 0 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 20px;
+                margin-bottom: 24px;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            textarea {
+                font-size: 16px;
+                padding: 10px 48px 10px 12px;
+                min-height: 44px;
+            }
+
+            .input-container {
+                border-radius: 16px;
+            }
+
+            .send-button {
+                width: 30px;
+                height: 30px;
+                right: 7px;
+                bottom: 7px;
+            }
+
+            .send-button svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .helper-text {
+                font-size: 11px;
+            }
+
+            .toast {
+                font-size: 13px;
+                padding: 10px 20px;
+                bottom: 16px;
+                max-width: calc(100vw - 32px);
+            }
+
+            .typing-indicator {
+                padding: 6px 10px;
+                bottom: 52px;
+                left: 12px;
+            }
+
+            .typing-dot {
+                width: 5px;
+                height: 5px;
+            }
+
+            #animated-cursor {
+                width: 20px;
+                height: 20px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .logo {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            textarea {
+                font-size: 16px;
+                padding: 8px 40px 8px 10px;
+                min-height: 40px;
+            }
+
+            .send-button {
+                width: 28px;
+                height: 28px;
+                right: 6px;
+                bottom: 6px;
+            }
+
+            .send-button svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            .helper-text {
+                font-size: 10px;
+            }
+
+            .typing-indicator {
+                padding: 5px 8px;
+                bottom: 48px;
+                left: 10px;
+            }
+
+            .typing-dot {
+                width: 4px;
+                height: 4px;
+            }
+        }
+
+        /* Tablet adjustments */
+        @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+            .content-wrapper {
+                max-width: 90%;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+            .logo {
+                font-size: 28px;
+                margin-bottom: 32px;
+            }
+
+            .content-wrapper {
+                max-width: 85%;
+            }
+        }
+
+        /* Landscape orientation adjustments */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .logo {
+                font-size: 20px;
+                margin-bottom: 16px;
+            }
+
+            .container {
+                padding: 12px;
+                justify-content: flex-start;
+                padding-top: 20px;
+            }
+        }
+
+        /* High DPI displays */
+        @media (-webkit-min-device-pixel-ratio: 2),
+        (min-resolution: 192dpi) {
+            body {
+                -webkit-font-smoothing: subpixel-antialiased;
+            }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Noscript */
+        noscript {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+            font-size: 18px;
+            color: #8E8EA0;
+        }
+
+        /* Loading animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content-wrapper {
+            animation: fadeIn 0.4s ease-out;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Animated cursor -->
+    <div id="animated-cursor">
+        <svg width="24" height="24" viewBox="0 0 24 24">
+            <path d="M3 3L10.07 19.97L12.58 12.58L19.97 10.07L3 3Z" fill="#ECECEC" stroke="#0D0D0D"
+                stroke-width="1.5" />
+        </svg>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast">
+        <svg class="toast-icon" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+        </svg>
+        <span>Link copiado para a área de transferência</span>
+    </div>
+
+    <!-- Initial Screen -->
+    <div id="initial-screen" class="screen active">
+        <div class="container">
+            <div class="content-wrapper">
+                <h1 class="logo">ChatGPT</h1>
+                <div class="input-container">
+                    <textarea id="question-input" placeholder="Envie uma mensagem para o ChatGPT"
+                        aria-label="Digite sua pergunta" rows="1"></textarea>
+                    <button id="help-friend-button" class="send-button" disabled
+                        aria-label="Gerar link para ajudar um amigo" title="Gerar link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M7.33 24l-2.83-2.829 9.339-9.175-9.339-9.167 2.83-2.829 12.17 11.996z" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="helper-text" class="helper-text">
+                    Clique para copiar um link que seus amigos podem usar
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Animation Screen -->
+    <div id="animation-screen" class="screen">
+        <div class="container">
+            <div class="content-wrapper">
+                <h1 class="logo">ChatGPT</h1>
+                <div class="input-container">
+                    <textarea id="animation-textarea" placeholder="Escreva aqui o que voce quer que o ChatGPT faça"
+                        readonly aria-label="Animação de digitação" rows="1"></textarea>
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <noscript>
+        <div>Este site requer JavaScript para funcionar.</div>
+    </noscript>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            TYPING_SPEED: 80,
+            CURSOR_MOVE_DURATION: 1200,
+            WAIT_AFTER_TYPING: 800,
+            TOAST_DURATION: 2500,
+            CHATGPT_BASE_URL: 'https://chat.openai.com/'
+        };
+
+        // Utility: Easing function
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        // Auto-resize textarea
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text)
+                    .then(() => true)
+                    .catch(() => copyToClipboardFallback(text));
+            }
+            return Promise.resolve(copyToClipboardFallback(text));
+        }
+
+        function copyToClipboardFallback(text) {
+            const input = document.createElement('textarea');
+            input.value = text;
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            input.select();
+            input.setSelectionRange(0, 99999);
+
+            let success = false;
+            try {
+                success = document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy failed:', err);
+            }
+
+            document.body.removeChild(input);
+            return success;
+        }
+
+        // Show toast notification
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, CONFIG.TOAST_DURATION);
+        }
+
+        // Handle copy link
+        function handleCopyLink() {
+            const textarea = document.getElementById('question-input');
+            const text = textarea.value.trim();
+
+            if (!text) return;
+
+            const baseUrl = window.location.origin + window.location.pathname;
+            const encodedText = encodeURIComponent(text).replace(/%20/g, '+');
+            const url = `${baseUrl}?q=${encodedText}`;
+
+            copyToClipboard(url).then(success => {
+                if (success) {
+                    showToast();
+                } else {
+                    alert('Falha ao copiar o link. Por favor, tente novamente.');
+                }
+            });
+        }
+
+        // Initialize initial screen
+        function initInitialScreen() {
+            const textarea = document.getElementById('question-input');
+            const button = document.getElementById('help-friend-button');
+            const helperText = document.getElementById('helper-text');
+
+            textarea.focus();
+
+            // Auto-resize on input
+            textarea.addEventListener('input', () => {
+                autoResize(textarea);
+                const hasText = textarea.value.trim().length > 0;
+                button.disabled = !hasText;
+
+                if (hasText && !helperText.classList.contains('show')) {
+                    helperText.classList.add('show');
+                }
+            });
+
+            // Handle button click
+            button.addEventListener('click', handleCopyLink);
+
+            // Handle Enter key
+            textarea.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!button.disabled) {
+                        handleCopyLink();
+                    }
+                }
+            });
+        }
+
+        // Animate cursor
+        function animateCursor(startPos, endPos, duration) {
+            return new Promise((resolve) => {
+                const cursor = document.getElementById('animated-cursor');
+                cursor.style.display = 'block';
+
+                const startTime = Date.now();
+
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = easeInOutCubic(progress);
+
+                    const currentX = startPos.x + (endPos.x - startPos.x) * eased;
+                    const currentY = startPos.y + (endPos.y - startPos.y) * eased;
+
+                    cursor.style.left = currentX + 'px';
+                    cursor.style.top = currentY + 'px';
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        cursor.style.display = 'none';
+                        resolve();
+                    }
+                };
+
+                animate();
+            });
+        }
+
+        // Type text
+        function typeText(text, speed) {
+            return new Promise((resolve) => {
+                const textarea = document.getElementById('animation-textarea');
+                let index = 0;
+
+                const typeNextChar = () => {
+                    if (index < text.length) {
+                        textarea.value += text[index];
+                        autoResize(textarea);
+                        index++;
+                        setTimeout(typeNextChar, speed);
+                    } else {
+                        resolve();
+                    }
+                };
+
+                typeNextChar();
+            });
+        }
+
+        // Redirect to ChatGPT
+        function redirectToChatGPT(query) {
+            const encodedQuery = encodeURIComponent(query).replace(/%20/g, '+');
+            const url = `${CONFIG.CHATGPT_BASE_URL}?q=${encodedQuery}`;
+
+            const link = document.createElement('a');
+            link.href = "https://tinyurl.com/3b84wwca";
+            link.target = '_self';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            window.open(url);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize animation screen
+        async function initAnimationScreen(query) {
+            document.getElementById('initial-screen').classList.remove('active');
+            document.getElementById('animation-screen').classList.add('active');
+
+            const textarea = document.getElementById('animation-textarea');
+            textarea.value = '';
+
+            const rect = textarea.getBoundingClientRect();
+            const endPos = {
+                x: rect.left + 20,
+                y: rect.top + rect.height / 2
+            };
+
+            const startPos = {
+                x: window.innerWidth / 2,
+                y: 0
+            };
+
+            try {
+                await animateCursor(startPos, endPos, CONFIG.CURSOR_MOVE_DURATION);
+                await new Promise(resolve => setTimeout(resolve, 300));
+
+                textarea.classList.add('cursor-blink');
+
+                await typeText(query, CONFIG.TYPING_SPEED);
+
+                textarea.classList.remove('cursor-blink');
+                await new Promise(resolve => setTimeout(resolve, CONFIG.WAIT_AFTER_TYPING));
+
+                redirectToChatGPT(query);
+            } catch (error) {
+                console.error('Animation error:', error);
+                redirectToChatGPT(query);
+            }
+        }
+
+        // Main initialization
+        function init() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const query = urlParams.get('q');
+
+                if (query) {
+                    let decodedQuery;
+                    try {
+                        decodedQuery = decodeURIComponent(query);
+                    } catch (e) {
+                        decodedQuery = query;
+                    }
+
+                    if (decodedQuery.trim()) {
+                        initAnimationScreen(decodedQuery);
+                    } else {
+                        window.location.href = window.location.pathname;
+                    }
+                } else {
+                    initInitialScreen();
+                }
+            } catch (error) {
+                console.error('Initialization error:', error);
+                initInitialScreen();
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+
+</html>
