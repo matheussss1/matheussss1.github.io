@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark" style="color-scheme: dark;">
 
 <head>
     <meta charset="UTF-8">
@@ -56,28 +56,27 @@
             letter-spacing: -0.5px;
         }
 
-        /* Input container with button */
+        /* Input container with button - ChatGPT style */
         .input-container {
             position: relative;
-            background: #40414f;
-            border-radius: 24px;
-            border: 1px solid #565869;
+            background: #303030;
+            border-radius: 28px;
+            border: none;
             transition: all 0.2s ease;
-            box-shadow: 0 0 0 0 rgba(25, 195, 125, 0);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
             width: 100%;
             max-width: 768px;
+            padding: 10px;
         }
 
         .input-container:focus-within {
-            border-color: #19C37D;
-            box-shadow: 0 0 0 2px rgba(25, 195, 125, 0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
         }
 
         textarea {
             width: 100%;
-            min-height: 52px;
             max-height: 200px;
-            padding: 14px 56px 14px 16px;
+            padding: 6px 52px 4px 16px;
             font-size: 16px;
             font-family: inherit;
             line-height: 1.5;
@@ -92,22 +91,22 @@
         }
 
         textarea::placeholder {
-            color: #8E8EA0;
+            color: #b4b4b4;
         }
 
-        /* Send button (inside textarea) */
+        /* Send button (inside textarea) - ChatGPT circular style */
         .send-button {
             position: absolute;
-            right: 8px;
-            bottom: 8px;
+            right: 10px;
+            bottom: 10px;
             width: 36px;
             height: 36px;
             padding: 0;
             background: #676767;
             border: none;
-            border-radius: 8px;
+            border-radius: 50%;
             cursor: not-allowed;
-            transition: all 0.2s ease;
+            transition: all 0.15s ease;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -116,12 +115,12 @@
         }
 
         .send-button:not(:disabled) {
-            background: #ECECEC;
+            background: #fff;
             cursor: pointer;
         }
 
         .send-button:not(:disabled):hover {
-            background: #D9D9D9;
+            background: #e5e5e5;
         }
 
         .send-button:not(:disabled):active {
@@ -131,12 +130,27 @@
         .send-button svg {
             width: 20px;
             height: 20px;
-            fill: #0D0D0D;
+            color: #0d0d0d;
             opacity: 0.4;
-            transition: opacity 0.2s ease;
+            transition: opacity 0.15s ease;
         }
 
         .send-button:not(:disabled) svg {
+            opacity: 1;
+        }
+
+        .send-button.clicked svg {
+            color: #0d0d0d;
+        }
+
+        /* Button click animation for LMGTFY effect */
+        .send-button.clicked {
+            background: #ECECEC !important;
+            transform: scale(0.9);
+            cursor: pointer !important;
+        }
+
+        .send-button.clicked svg {
             opacity: 1;
         }
 
@@ -162,7 +176,7 @@
             bottom: 24px;
             left: 50%;
             transform: translateX(-50%) translateY(100px);
-            background: #40414f;
+            background: #303030;
             color: #ECECEC;
             padding: 12px 24px;
             border-radius: 12px;
@@ -222,7 +236,7 @@
             align-items: center;
             gap: 4px;
             padding: 8px 12px;
-            background: #40414f;
+            background: #303030;
             border-radius: 12px;
             position: absolute;
             bottom: 60px;
@@ -290,8 +304,7 @@
 
         /* Animation screen specific */
         #animation-screen .input-container {
-            border-color: #19C37D;
-            box-shadow: 0 0 0 2px rgba(25, 195, 125, 0.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
         }
 
         #animation-screen textarea {
@@ -337,22 +350,25 @@
 
             textarea {
                 font-size: 16px;
-                padding: 12px 52px 12px 14px;
-                min-height: 48px;
+                padding: 14px 48px 14px 14px;
+                min-height: 52px;
             }
 
             .input-container {
-                border-radius: 20px;
+                border-radius: 24px;
+                padding: 8px;
             }
 
             .send-button {
                 width: 32px;
                 height: 32px;
+                right: 8px;
+                bottom: 8px;
             }
 
             .send-button svg {
-                width: 18px;
-                height: 18px;
+                width: 16px;
+                height: 16px;
             }
 
             .helper-text {
@@ -373,24 +389,25 @@
 
             textarea {
                 font-size: 16px;
-                padding: 10px 48px 10px 12px;
-                min-height: 44px;
+                padding: 12px 44px 12px 12px;
+                min-height: 48px;
             }
 
             .input-container {
-                border-radius: 16px;
+                border-radius: 22px;
+                padding: 6px;
             }
 
             .send-button {
                 width: 30px;
                 height: 30px;
-                right: 7px;
-                bottom: 7px;
+                right: 6px;
+                bottom: 6px;
             }
 
             .send-button svg {
-                width: 16px;
-                height: 16px;
+                width: 14px;
+                height: 14px;
             }
 
             .helper-text {
@@ -433,20 +450,24 @@
 
             textarea {
                 font-size: 16px;
-                padding: 8px 40px 8px 10px;
-                min-height: 40px;
+                padding: 10px 38px 10px 10px;
+                min-height: 44px;
+            }
+
+            .input-container {
+                padding: 5px;
             }
 
             .send-button {
-                width: 28px;
-                height: 28px;
-                right: 6px;
-                bottom: 6px;
+                width: 26px;
+                height: 26px;
+                right: 5px;
+                bottom: 5px;
             }
 
             .send-button svg {
-                width: 14px;
-                height: 14px;
+                width: 12px;
+                height: 12px;
             }
 
             .helper-text {
@@ -568,12 +589,13 @@
             <div class="content-wrapper">
                 <h1 class="logo">ChatGPT</h1>
                 <div class="input-container">
-                    <textarea id="question-input" placeholder="Envie uma mensagem para o ChatGPT"
-                        aria-label="Digite sua pergunta" rows="1"></textarea>
-                    <button id="help-friend-button" class="send-button" disabled
-                        aria-label="Gerar link para ajudar um amigo" title="Gerar link">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M7.33 24l-2.83-2.829 9.339-9.175-9.339-9.167 2.83-2.829 12.17 11.996z" />
+                    <textarea id="question-input" placeholder="Pergunte qualquer coisa"
+                        aria-label="Pergunte qualquer coisa" rows="1"></textarea>
+                    <button id="help-friend-button" class="send-button" disabled aria-label="Enviar mensagem"
+                        title="Enviar">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 4L12 20M12 4L6 10M12 4L18 10" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </button>
                 </div>
@@ -590,8 +612,14 @@
             <div class="content-wrapper">
                 <h1 class="logo">ChatGPT</h1>
                 <div class="input-container">
-                    <textarea id="animation-textarea" placeholder="Escreva aqui o que voce quer que o ChatGPT faça"
-                        readonly aria-label="Animação de digitação" rows="1"></textarea>
+                    <textarea id="animation-textarea" placeholder="Pergunte qualquer coisa" readonly
+                        aria-label="Animação de digitação" rows="1"></textarea>
+                    <button id="animation-send-button" class="send-button" disabled aria-label="Enviar">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 4L12 20M12 4L6 10M12 4L18 10" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
                     <div class="typing-indicator">
                         <div class="typing-dot"></div>
                         <div class="typing-dot"></div>
@@ -776,15 +804,19 @@
         function redirectToChatGPT(query) {
             const encodedQuery = encodeURIComponent(query).replace(/%20/g, '+');
             const url = `${CONFIG.CHATGPT_BASE_URL}?q=${encodedQuery}`;
+            window.location.href = url;
+        }
 
-            const link = document.createElement('a');
-            link.href = "https://tinyurl.com/3b84wwca";
-            link.target = '_self';
-            link.rel = 'noopener noreferrer';
-            document.body.appendChild(link);
-            window.open(url);
-            link.click();
-            document.body.removeChild(link);
+        // Simulate button click animation
+        function animateButtonClick(button) {
+            return new Promise((resolve) => {
+                button.disabled = false;
+                button.classList.add('clicked');
+
+                setTimeout(() => {
+                    resolve();
+                }, 300);
+            });
         }
 
         // Initialize animation screen
@@ -793,10 +825,11 @@
             document.getElementById('animation-screen').classList.add('active');
 
             const textarea = document.getElementById('animation-textarea');
+            const sendButton = document.getElementById('animation-send-button');
             textarea.value = '';
 
             const rect = textarea.getBoundingClientRect();
-            const endPos = {
+            const textareaPos = {
                 x: rect.left + 20,
                 y: rect.top + rect.height / 2
             };
@@ -807,16 +840,32 @@
             };
 
             try {
-                await animateCursor(startPos, endPos, CONFIG.CURSOR_MOVE_DURATION);
+                // Step 1: Move cursor to textarea
+                await animateCursor(startPos, textareaPos, CONFIG.CURSOR_MOVE_DURATION);
                 await new Promise(resolve => setTimeout(resolve, 300));
 
+                // Step 2: Type the query
                 textarea.classList.add('cursor-blink');
-
                 await typeText(query, CONFIG.TYPING_SPEED);
-
                 textarea.classList.remove('cursor-blink');
+
                 await new Promise(resolve => setTimeout(resolve, CONFIG.WAIT_AFTER_TYPING));
 
+                // Step 3: Move cursor to send button (LMGTFY style)
+                const buttonRect = sendButton.getBoundingClientRect();
+                const buttonPos = {
+                    x: buttonRect.left + buttonRect.width / 2,
+                    y: buttonRect.top + buttonRect.height / 2
+                };
+
+                await animateCursor(textareaPos, buttonPos, CONFIG.CURSOR_MOVE_DURATION * 0.6);
+
+                // Step 4: Click the button
+                await animateButtonClick(sendButton);
+
+                await new Promise(resolve => setTimeout(resolve, 400));
+
+                // Step 5: Redirect
                 redirectToChatGPT(query);
             } catch (error) {
                 console.error('Animation error:', error);
